@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 from pathlib import Path
 
-# 从其他文件导入必要的函数和类
+# Import the necessary functions and classes from other files
 from args import get_args          
 from dataset import create_dataloaders
 from model import UNetLext         
@@ -11,22 +11,22 @@ from trainer import Trainer
 from utils import dice_loss_from_logits 
 
 def main():
-    # 1. 获取命令行参数
+    # 1. Get command-line parameters
     args = get_args()
     
-    # 2. 设置设备 (GPU/CPU)
+    # 2. Set up the device (GPU/CPU
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
 
-    # 3. 创建输出目录
+    # 3. Create an output directory
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     
-    # 4. 创建 DataLoader
+    # 4. create DataLoader
     print("Loading data...")
     train_loader, val_loader, test_loader = create_dataloaders(args)
 
-    # 5. 初始化模型 (确保 input_channels=1)
+    # 5. Initialize the model (ensure input_channels=1)
     print("Initializing model...")
     model = UNetLext(
         basic_width=32,          
@@ -37,17 +37,17 @@ def main():
         activation='relu'
     ).to(device)
     
-    # 6. 定义优化器
+    # 6. Define the optimizer
     optimizer = optim.Adam(
         model.parameters(), 
         lr=args.lr, 
         weight_decay=args.wd
     )
     
-    # 7. 定义损失函数 (Dice Loss)
+    # 7. Dice Loss
     criterion = dice_loss_from_logits 
 
-    # 8. 初始化并运行 Trainer
+    # 8. Initialize and run Trainer
     print(f"Starting training for {int(args.epochs)} epochs...")
     trainer = Trainer(
         model=model,

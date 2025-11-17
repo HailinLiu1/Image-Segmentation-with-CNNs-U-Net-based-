@@ -7,27 +7,27 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
-# 定义常用的图像尺寸
+# Define the commonly used image sizes
 IMG_SIZE = 256 
 
 class KneeXrayDataset(Dataset):
     """
-    用于膝关节X射线图像分割的PyTorch数据集类。
+    A PyTorch dataset class for X-ray image segmentation of the knee joint.
     """
     def __init__(self, csv_file_path: str, data_root_dir: str, mode: str = 'train'):
         self.df = pd.read_csv(csv_file_path)
         self.data_root = Path(data_root_dir)
         self.mode = mode
 
-        # X射线图像的变换
+        # Transformation of X-ray images
         self.transform = transforms.Compose([
             transforms.Resize((IMG_SIZE, IMG_SIZE), interpolation=transforms.InterpolationMode.BILINEAR),
             transforms.ToTensor(),
-            # 灰度图的归一化
+            # Normalization of grayscale images
             transforms.Normalize(mean=[0.5], std=[0.5]) 
         ])
 
-        # 掩码的变换 (仅缩放和转换为Tensor)
+        # Mask transformation (scaling only and converting to Tensor
         self.mask_transform = transforms.Compose([
             transforms.Resize((IMG_SIZE, IMG_SIZE), interpolation=transforms.InterpolationMode.NEAREST),
             transforms.ToTensor()
@@ -39,24 +39,24 @@ class KneeXrayDataset(Dataset):
     def __getitem__(self, idx):
         xray_path = self.df.iloc[idx]['xrays']
         
-        # 加载 X 射线图像 (L: 灰度图, 1 通道)
+        # Load X-ray image (L: grayscale image, 1 channel)
         image = Image.open(xray_path).convert("L") 
         image_tensor = self.transform(image)
         
-        # 确保灰度图是 1 通道
+        # Make sure that the grayscale image is on channel 1
         if image_tensor.shape[0] != 1:
              image_tensor = image_tensor[0:1, :, :]
              
         if self.mode != 'test':
             mask_path = self.df.iloc[idx]['masks']
             if pd.isna(mask_path):
-                 raise FileNotFoundError(f"在 {self.mode} 模式下，索引 {idx} 的掩码文件不存在。")
+                 raise FileNotFoundError(f"in {self.mode} model,the mask file for index {idx} does not exist")
             
-            # 加载掩码 
+            # Loading mask
             mask = Image.open(mask_path).convert("L")
             mask_tensor = self.mask_transform(mask)
             
-            # 掩码转换为二值 (0 或 1)
+            # The mask is converted to a binary value (0 or 1
             mask_tensor = (mask_tensor > 0).float() 
             
             return image_tensor, mask_tensor

@@ -2,7 +2,7 @@ import torch
 import time
 from pathlib import Path
 
-# 从其他文件导入 Dice Score 指标
+# Import the Dice Score metric from other files
 from utils import dice_score_from_logits 
 
 class Trainer:
@@ -19,7 +19,7 @@ class Trainer:
         self.history = {'train_loss': [], 'val_loss': [], 'val_score': []}
 
     def _train_one_epoch(self):
-        """执行一个 epoch 的训练。"""
+        """Perform one epoch of training."""
         self.model.train()
         running_loss = 0.0
         start_time = time.time()
@@ -43,7 +43,7 @@ class Trainer:
 
     @torch.no_grad()
     def _validate(self):
-        """执行验证。"""
+        """Perform verification."""
         self.model.eval()
         running_loss = 0.0
         running_score = 0.0
@@ -66,7 +66,7 @@ class Trainer:
         return val_loss, val_score
 
     def run(self, epochs: int):
-        """运行完整的训练和验证循环。"""
+        """Run the complete training and validation cycle."""
         for epoch in range(1, epochs + 1):
             print(f"--- Epoch {epoch}/{epochs} ---")
             
@@ -77,7 +77,7 @@ class Trainer:
             self.history['val_loss'].append(val_loss)
             self.history['val_score'].append(val_score)
 
-            # 模型保存逻辑 (基于最高的验证 Dice Score)
+            # Model preservation logic (based on the highest validation Dice Score)
             if val_score > self.best_val_score:
                 self.best_val_score = val_score
                 model_save_path = self.out_dir / 'best_model.pth'
